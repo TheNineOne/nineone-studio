@@ -1,0 +1,27 @@
+name: Windows studio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node test.cjs
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install chromium
+      - run: node smoke.cjs
+      - run: ./build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NineOne-Windows
+          path: |
+            NineOne.exe
+            NineOne.html

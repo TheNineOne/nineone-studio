@@ -1,0 +1,12 @@
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+const src=fs.readFileSync('NineOne.html','utf8').split('<script>')[1].split('</script>')[0];
+new vm.Script(src);
+const elements={}, document={getElementById(id){return elements[id]??={getContext:()=>({clearRect(){},fillRect(){}})}},addEventListener(){}};
+const c=vm.createContext({document}); vm.runInContext(src,c);
+assert.equal(c.captions('1\r\n00:00:01,220 --> 00:00:03,300\r\nHello')[0].a,1.22);
+assert.equal(c.shorten(new Float32Array(1000),1000).length,220);
+assert.equal(c.shorten(new Float32Array(1000).fill(.2),1000).length,1000);
+assert.equal(c.locate([{duration:2},{duration:3}],7.5)[1],.5);
+const wav=Buffer.from(c.wavBytes({length:48000,sampleRate:48000,getChannelData:()=>new Float32Array(48000).fill(.1)}));
+assert.equal(wav.length,192044);assert.equal(wav.readInt16LE(44),3277);
+console.log('Startup, SRT, silence, clip looping and stereo WAV passed');
