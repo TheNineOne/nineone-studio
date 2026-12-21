@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env*
+*.wav
+*.mp3
+*.mp4
+*.webm
+*.srt
+*.mkv
+*.mov
+*.m4a
+*.log
+.venv/
+__pycache__/
